@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verificar Código</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>Verificar Código</h1>
+            <p id="email-info">Insira o código de 6 dígitos enviado para o seu e-mail.</p>
+
+            <!-- Exibir erro se houver -->
+            <div id="error-box" class="error-box" style="display:none;"></div>
+
+            <form action="/verify-code" method="POST">
+                <input type="hidden" id="email-hidden" name="email" value="">
+
+                <div class="form-group">
+                    <label for="code">Código de verificação</label>
+                    <input 
+                        type="text" 
+                        id="code" 
+                        name="code" 
+                        placeholder="000000" 
+                        maxlength="6" 
+                        pattern="\d{6}"
+                        required 
+                        autofocus
+                    >
+                </div>
+                <button type="submit" class="btn btn-full">Verificar</button>
+            </form>
+
+            <div class="footer-link">
+                <a href="/">Usar outro e-mail</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const email = params.get('email');
+        const error = params.get('error');
+
+        if (email) {
+            document.getElementById('email-hidden').value = email;
+            document.getElementById('email-info').textContent = 
+                `Insira o código de 6 dígitos enviado para ${email}.`;
+        }
+
+        if (error) {
+            const box = document.getElementById('error-box');
+            box.textContent = decodeURIComponent(error);
+            box.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

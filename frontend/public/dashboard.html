@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="container" style="max-width:600px;">
+        <div class="card">
+            <h1>Dashboard</h1>
+            <p id="welcome-msg">Bem-vindo!</p>
+
+            <div style="display:flex; flex-direction:column; gap:12px; margin-bottom:24px;">
+
+                <button class="btn" onclick="testarEndpoint()">
+                    Testar endpoint protegido
+                </button>
+
+                <button class="btn btn-secondary" onclick="verPerfil()">
+                    Meu perfil
+                </button>
+
+                <button class="btn btn-danger" onclick="sair()">
+                    Sair
+                </button>
+            </div>
+
+            <!-- Resultado das ações -->
+            <div id="result-box" style="display:none;"></div>
+
+            <!-- Card de perfil -->
+            <div id="profile-card" style="display:none;">
+                <h2>Meu Perfil</h2>
+                <table style="width:100%; border-collapse:collapse;">
+                    <tr><td style="padding:8px; font-weight:600; color:#374151;">E-mail</td><td id="p-email" style="padding:8px; color:#111827;"></td></tr>
+                    <tr><td style="padding:8px; font-weight:600; color:#374151;">Nome</td><td id="p-name" style="padding:8px; color:#111827;"></td></tr>
+                    <tr><td style="padding:8px; font-weight:600; color:#374151;">Cargo</td><td id="p-role" style="padding:8px; color:#111827;"></td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const token = sessionStorage.getItem('token');
+        if (!token) {
+            window.location.href = '/';
+        }
+
+        function showResult(msg, success) {
+            const box = document.getElementById('result-box');
+            box.textContent = msg;
+            box.style.display = 'block';
+            box.style.background = success ? '#f0fdf4' : '#fef2f2';
+            box.style.border = success ? '1px solid #bbf7d0' : '1px solid #fecaca';
+            box.style.color = success ? '#166534' : '#dc2626';
+            box.style.borderRadius = '8px';
+            box.style.padding = '12px 14px';
+            box.style.marginTop = '12px';
+        }
+
+        async function testarEndpoint() {
+            document.getElementById('profile-card').style.display = 'none';
+            try {
+                const response = await fetch('/api/protected', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    showResult('✅ ' + data.message, true);
+                } else {
+                    showResult('❌ Acesso negado: ' + (data.message || 'Sem permissão'), false);
+                }
+            } catch (e) {
+                showResult('❌ Erro ao conectar com o servidor', false);
+            }
+        }
+
+        async function verPerfil() {
+            document.getElementById('result-box').style.display = 'none';
+            try {
+                const response = await fetch('/api/me', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    document.getElementById('p-email').textContent = data.email || '-';
+                    document.getElementById('p-name').textContent = data.name || '-';
+                    const roles = data.roles ? data.roles.join(', ').replace(/ROLE_/g, '') : '-';
+                    document.getElementById('p-role').textContent = roles;
+                    document.getElementById('profile-card').style.display = 'block';
+                } else {
+                    showResult('❌ Erro ao buscar perfil', false);
+                }
+            } catch (e) {
+                showResult('❌ Erro ao conectar com o servidor', false);
+            }
+        }
+
+        function sair() {
+            sessionStorage.clear();
+            window.location.href = '/';
+        }
+    </script>
+</body>
+</html>

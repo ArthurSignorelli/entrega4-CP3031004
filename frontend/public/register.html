@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete seu Cadastro</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>Complete seu cadastro</h1>
+            <p>Informe seu nome e escolha seu cargo para continuar.</p>
+
+            <div id="error-box" class="error-box" style="display:none;"></div>
+
+            <form action="/register" method="POST">
+                <input type="hidden" id="token-hidden" name="token" value="">
+
+                <div class="form-group">
+                    <label for="name">Nome completo</label>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        placeholder="Seu nome"
+                        required
+                        autofocus
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="role">Cargo</label>
+                    <select id="role" name="role" required>
+                        <option value="" disabled selected>Selecione seu cargo</option>
+                        <option value="ROLE_CUSTOMER">Customer</option>
+                        <option value="ROLE_ADMINISTRATOR">Administrator</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-full">Salvar e continuar</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Recuperar token do sessionStorage e colocar no campo hidden
+        const token = sessionStorage.getItem('token');
+        if (!token) {
+            window.location.href = '/';
+        } else {
+            document.getElementById('token-hidden').value = token;
+        }
+
+        // Exibir erro da query string se houver
+        const params = new URLSearchParams(window.location.search);
+        const error = params.get('error');
+        if (error) {
+            const box = document.getElementById('error-box');
+            box.textContent = decodeURIComponent(error);
+            box.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

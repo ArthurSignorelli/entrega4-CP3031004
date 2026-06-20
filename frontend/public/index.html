@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Informe seu E-mail</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>Entrar</h1>
+            <p>Informe seu e-mail para receber o código de acesso.</p>
+
+            <!-- Exibir erro se houver -->
+            <div id="error-box" class="error-box" style="display:none;"></div>
+
+            <form action="/send-code" method="POST">
+                <div class="form-group">
+                    <label for="email">E-mail</label>
+                    <input 
+                        type="email" 
+                        id="email" 
+                        name="email" 
+                        placeholder="seuemail@gmail.com" 
+                        required 
+                        autofocus
+                    >
+                </div>
+                <button type="submit" class="btn btn-full">Enviar código</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Exibir erro da query string se houver
+        const params = new URLSearchParams(window.location.search);
+        const error = params.get('error');
+        if (error) {
+            const box = document.getElementById('error-box');
+            box.textContent = decodeURIComponent(error);
+            box.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
